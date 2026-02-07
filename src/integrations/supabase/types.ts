@@ -154,51 +154,69 @@ export type Database = {
       }
       generated_videos_new: {
         Row: {
+          approval_status: string | null
           copywriting: string | null
           created_at: string
           description: string | null
+          download_enabled: boolean | null
+          generated_at: string | null
           hashtags: string[] | null
           id: string
+          niche_manual: string | null
           project_id: string
           script: string | null
           seo_keywords: string[] | null
           status: Database["public"]["Enums"]["video_status"]
+          target_platform: string | null
           thumbnail_url: string | null
           title: string
           unified_summary: string | null
           updated_at: string
+          video_model: string | null
           video_url: string | null
         }
         Insert: {
+          approval_status?: string | null
           copywriting?: string | null
           created_at?: string
           description?: string | null
+          download_enabled?: boolean | null
+          generated_at?: string | null
           hashtags?: string[] | null
           id?: string
+          niche_manual?: string | null
           project_id: string
           script?: string | null
           seo_keywords?: string[] | null
           status?: Database["public"]["Enums"]["video_status"]
+          target_platform?: string | null
           thumbnail_url?: string | null
           title: string
           unified_summary?: string | null
           updated_at?: string
+          video_model?: string | null
           video_url?: string | null
         }
         Update: {
+          approval_status?: string | null
           copywriting?: string | null
           created_at?: string
           description?: string | null
+          download_enabled?: boolean | null
+          generated_at?: string | null
           hashtags?: string[] | null
           id?: string
+          niche_manual?: string | null
           project_id?: string
           script?: string | null
           seo_keywords?: string[] | null
           status?: Database["public"]["Enums"]["video_status"]
+          target_platform?: string | null
           thumbnail_url?: string | null
           title?: string
           unified_summary?: string | null
           updated_at?: string
+          video_model?: string | null
           video_url?: string | null
         }
         Relationships: [

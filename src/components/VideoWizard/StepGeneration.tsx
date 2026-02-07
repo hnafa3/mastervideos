@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { Project, GeneratedVideo } from "@/types/database";
+import { VideoApprovalPanel, ApprovalStatus } from "./VideoApprovalPanel";
 import { 
   ArrowLeft, 
   Video, 
@@ -16,7 +17,8 @@ import {
   Hash,
   Copy,
   Check,
-  Calendar
+  Calendar,
+  Shield
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -300,21 +302,18 @@ export function StepGeneration({
                 </TabsContent>
               </Tabs>
 
-              <div className="flex gap-4">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate("/dashboard")}
-                  className="flex-1"
-                >
-                  Voltar ao Dashboard
-                </Button>
-                <Button
-                  onClick={handleSchedule}
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500"
-                >
-                  <Calendar className="w-4 h-4 mr-2" />
-                  Agendar Publicação
-                </Button>
+              {/* Approval Panel */}
+              <div className="mt-6">
+                <VideoApprovalPanel
+                  video={generatedVideo}
+                  onStatusChange={(status: ApprovalStatus) => {
+                    // Update local state to reflect new status
+                    onVideoGenerated({
+                      ...generatedVideo,
+                      // Store approval_status in the video object for tracking
+                    } as GeneratedVideo);
+                  }}
+                />
               </div>
             </div>
           )}
