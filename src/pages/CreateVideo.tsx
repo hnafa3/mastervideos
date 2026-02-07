@@ -16,6 +16,7 @@ import { StepVideoSearch } from "@/components/VideoWizard/StepVideoSearch";
 import { StepVideoSelection } from "@/components/VideoWizard/StepVideoSelection";
 import { StepTranscription } from "@/components/VideoWizard/StepTranscription";
 import { StepGeneration } from "@/components/VideoWizard/StepGeneration";
+import { VideoModel } from "@/components/VideoWizard/VideoModelSelector";
 
 import { Project, SourceVideo, GeneratedVideo } from "@/types/database";
 
@@ -45,6 +46,7 @@ export default function CreateVideo() {
   const [topThreeVideos, setTopThreeVideos] = useState<SourceVideo[]>([]);
   const [unifiedSummary, setUnifiedSummary] = useState<string>("");
   const [generatedVideo, setGeneratedVideo] = useState<GeneratedVideo | null>(null);
+  const [selectedVideoModel, setSelectedVideoModel] = useState<VideoModel | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -230,6 +232,8 @@ export default function CreateVideo() {
             onNext={handleCreateProject}
             isLoading={isProcessing}
             nichesLoading={nichesLoading}
+            selectedModel={selectedVideoModel}
+            onModelChange={setSelectedVideoModel}
           />
         )}
 
