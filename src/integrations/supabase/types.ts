@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_credentials: {
+        Row: {
+          created_at: string
+          id: string
+          must_change_password: boolean
+          password_hash: string
+          updated_at: string
+          user_id: string | null
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          must_change_password?: boolean
+          password_hash: string
+          updated_at?: string
+          user_id?: string | null
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          must_change_password?: boolean
+          password_hash?: string
+          updated_at?: string
+          user_id?: string | null
+          username?: string
+        }
+        Relationships: []
+      }
       api_settings: {
         Row: {
           created_at: string
@@ -208,12 +238,47 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_limits: {
+        Row: {
+          created_at: string
+          has_advanced_transcription: boolean
+          has_scheduling: boolean
+          has_seo_complete: boolean
+          id: string
+          max_videos_per_month: number | null
+          max_videos_per_project: number
+          plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Insert: {
+          created_at?: string
+          has_advanced_transcription?: boolean
+          has_scheduling?: boolean
+          has_seo_complete?: boolean
+          id?: string
+          max_videos_per_month?: number | null
+          max_videos_per_project: number
+          plan: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Update: {
+          created_at?: string
+          has_advanced_transcription?: boolean
+          has_scheduling?: boolean
+          has_seo_complete?: boolean
+          id?: string
+          max_videos_per_month?: number | null
+          max_videos_per_project?: number
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           full_name: string | null
           id: string
+          must_change_password: boolean
+          plan: Database["public"]["Enums"]["subscription_plan"]
           status: Database["public"]["Enums"]["user_status"]
           updated_at: string
           user_id: string
@@ -223,6 +288,8 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          must_change_password?: boolean
+          plan?: Database["public"]["Enums"]["subscription_plan"]
           status?: Database["public"]["Enums"]["user_status"]
           updated_at?: string
           user_id: string
@@ -232,6 +299,8 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          must_change_password?: boolean
+          plan?: Database["public"]["Enums"]["subscription_plan"]
           status?: Database["public"]["Enums"]["user_status"]
           updated_at?: string
           user_id?: string
@@ -428,6 +497,39 @@ export type Database = {
         }
         Relationships: []
       }
+      usage_stats: {
+        Row: {
+          created_at: string
+          id: string
+          month_year: string
+          transcriptions_used: number
+          updated_at: string
+          user_id: string
+          videos_generated: number
+          videos_selected: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          month_year: string
+          transcriptions_used?: number
+          updated_at?: string
+          user_id: string
+          videos_generated?: number
+          videos_selected?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          month_year?: string
+          transcriptions_used?: number
+          updated_at?: string
+          user_id?: string
+          videos_generated?: number
+          videos_selected?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -467,6 +569,7 @@ export type Database = {
       app_role: "admin" | "user"
       project_status: "draft" | "in_progress" | "completed" | "published"
       social_platform: "youtube" | "tiktok" | "instagram" | "facebook"
+      subscription_plan: "free" | "pro"
       user_status: "pending" | "approved" | "rejected" | "blocked"
       video_status: "pending" | "processing" | "completed" | "failed"
     }
@@ -599,6 +702,7 @@ export const Constants = {
       app_role: ["admin", "user"],
       project_status: ["draft", "in_progress", "completed", "published"],
       social_platform: ["youtube", "tiktok", "instagram", "facebook"],
+      subscription_plan: ["free", "pro"],
       user_status: ["pending", "approved", "rejected", "blocked"],
       video_status: ["pending", "processing", "completed", "failed"],
     },

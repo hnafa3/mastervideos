@@ -1,16 +1,19 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { Profile, UserRole, AppRole, UserStatus } from '@/types/database';
+import { Profile, AppRole, UserStatus, SubscriptionPlan, PlanLimits } from '@/types/database';
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   profile: Profile | null;
   roles: AppRole[];
+  plan: SubscriptionPlan;
+  planLimits: PlanLimits | null;
   isLoading: boolean;
   isAdmin: boolean;
   isApproved: boolean;
+  isPro: boolean;
   userStatus: UserStatus | null;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -23,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
+  const [planLimits, setPlanLimits] = useState<PlanLimits | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchUserData = async (userId: string) => {
@@ -36,6 +40,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (profileData) {
         setProfile(profileData as Profile);
+        
+        // Fetch plan limits based on user's plan
+        const userPlan = (profileData as any).plan || 'free';
+        const { data: limitsData } = await supabase
+          .from('plan_limits')
+          .select('*')
+          .eq('plan', userPlan)
+          .single();
+          
+        if (limitsData) {
+          setPlanLimits(limitsData as PlanLimits);
+        }
       }
 
       // Fetch roles
@@ -87,7 +103,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setProfile(null);
     setRoles([]);
+    setPlanLimits(null);
   };
+
+  const plan: SubscriptionPlan = profile?.plan || 'free';
 
   const refreshProfile = async () => {
     if (user) {
@@ -100,9 +119,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     profile,
     roles,
+    plan,
+    planLimits,
     isLoading,
     isAdmin: roles.includes('admin'),
     isApproved: profile?.status === 'approved',
+    isPro: plan === 'pro',
     userStatus: profile?.status ?? null,
     signOut,
     refreshProfile,

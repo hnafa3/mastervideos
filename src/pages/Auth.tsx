@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, User, Sparkles, KeyRound } from "lucide-react";
+import { Loader2, Mail, Lock, User, Sparkles, KeyRound, Shield } from "lucide-react";
 import { z } from "zod";
 
 const emailSchema = z.string().trim().email({ message: "Email inválido" });
@@ -124,9 +124,9 @@ export default function Auth() {
         toast.error(error.message);
       }
     } else {
-      toast.success("Conta criada! Verifique seu email para confirmar.", {
-        description: "Após confirmar, seu cadastro ficará pendente de aprovação pelo administrador.",
-        duration: 8000,
+      toast.success("Conta criada com sucesso!", {
+        description: "Verifique seu email para confirmar e começar a usar.",
+        duration: 5000,
       });
     }
     setIsLoading(false);
@@ -345,9 +345,9 @@ export default function Auth() {
                   )}
                 </div>
 
-                <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                  <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                    ⚠️ Após o cadastro, sua conta ficará pendente de aprovação pelo administrador.
+                <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                  <p className="text-xs text-green-600 dark:text-green-400">
+                    ✨ Cadastre-se gratuitamente e comece a criar vídeos virais imediatamente!
                   </p>
                 </div>
 
@@ -362,6 +362,17 @@ export default function Auth() {
               </form>
             </TabsContent>
           </Tabs>
+
+          <div className="mt-6 pt-4 border-t border-border">
+            <Button
+              variant="ghost"
+              className="w-full text-muted-foreground hover:text-foreground"
+              onClick={() => navigate("/admin-login")}
+            >
+              <Shield className="w-4 h-4 mr-2" />
+              Acesso Administrador
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
