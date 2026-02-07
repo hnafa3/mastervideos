@@ -553,9 +553,49 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      social_credentials_safe: {
+        Row: {
+          access_token_masked: string | null
+          account_name: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string | null
+          is_connected: boolean | null
+          platform: Database["public"]["Enums"]["social_platform"] | null
+          refresh_token_masked: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          access_token_masked?: never
+          account_name?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          is_connected?: never
+          platform?: Database["public"]["Enums"]["social_platform"] | null
+          refresh_token_masked?: never
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          access_token_masked?: never
+          account_name?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string | null
+          is_connected?: never
+          platform?: Database["public"]["Enums"]["social_platform"] | null
+          refresh_token_masked?: never
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      decrypt_token: { Args: { encrypted_token: string }; Returns: string }
+      encrypt_token: { Args: { token: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -564,6 +604,16 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
+      upsert_social_credential: {
+        Args: {
+          p_access_token: string
+          p_account_name?: string
+          p_expires_at?: string
+          p_platform: Database["public"]["Enums"]["social_platform"]
+          p_refresh_token?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "user"
