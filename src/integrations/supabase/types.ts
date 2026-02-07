@@ -604,6 +604,10 @@ export type Database = {
         Returns: boolean
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
+      log_action: {
+        Args: { p_action: string; p_details?: Json }
+        Returns: string
+      }
       upsert_social_credential: {
         Args: {
           p_access_token: string
