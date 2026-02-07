@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { Project, GeneratedVideo } from "@/types/database";
 import { VideoApprovalPanel, ApprovalStatus } from "./VideoApprovalPanel";
+import { HumorPresetSelector, HumorPreset } from "./HumorPresetSelector";
 import { 
   ArrowLeft, 
   Video, 
@@ -26,6 +27,8 @@ interface StepGenerationProps {
   project: Project;
   unifiedSummary: string;
   generatedVideo: GeneratedVideo | null;
+  humorPreset: HumorPreset;
+  onHumorPresetChange: (preset: HumorPreset) => void;
   onVideoGenerated: (video: GeneratedVideo) => void;
   onBack: () => void;
 }
@@ -34,6 +37,8 @@ export function StepGeneration({
   project,
   unifiedSummary,
   generatedVideo,
+  humorPreset,
+  onHumorPresetChange,
   onVideoGenerated,
   onBack,
 }: StepGenerationProps) {
@@ -50,6 +55,7 @@ export function StepGeneration({
           projectId: project.id,
           niche: project.niche,
           unifiedSummary,
+          humorPreset,
         },
       });
 
@@ -134,37 +140,45 @@ export function StepGeneration({
         </CardHeader>
         <CardContent className="space-y-6">
           {!generatedVideo?.script && !isGenerating && (
-            <div className="text-center space-y-4">
-              <div className="p-6 bg-secondary/30 rounded-lg">
-                <Sparkles className="w-12 h-12 mx-auto text-primary mb-4" />
-                <p className="font-medium mb-2">Pronto para gerar seu vídeo original!</p>
-                <p className="text-sm text-muted-foreground">
-                  Com base no resumo unificado, vamos criar conteúdo totalmente original incluindo:
-                </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-                  <Badge variant="outline" className="justify-center py-2">
-                    <FileText className="w-3 h-3 mr-1" /> Roteiro
-                  </Badge>
-                  <Badge variant="outline" className="justify-center py-2">
-                    <Sparkles className="w-3 h-3 mr-1" /> Copywriting
-                  </Badge>
-                  <Badge variant="outline" className="justify-center py-2">
-                    <Hash className="w-3 h-3 mr-1" /> SEO Completo
-                  </Badge>
-                  <Badge variant="outline" className="justify-center py-2">
-                    <Image className="w-3 h-3 mr-1" /> Thumbnail
-                  </Badge>
-                </div>
-              </div>
+            <div className="space-y-6">
+              {/* Humor Preset Selector */}
+              <HumorPresetSelector
+                selectedPreset={humorPreset}
+                onPresetSelect={onHumorPresetChange}
+              />
 
-              <Button
-                onClick={handleGenerate}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500"
-                size="lg"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Gerar Vídeo Original com IA
-              </Button>
+              <div className="text-center space-y-4">
+                <div className="p-6 bg-secondary/30 rounded-lg">
+                  <Sparkles className="w-12 h-12 mx-auto text-primary mb-4" />
+                  <p className="font-medium mb-2">Pronto para gerar seu vídeo original!</p>
+                  <p className="text-sm text-muted-foreground">
+                    Com base no resumo unificado, vamos criar conteúdo totalmente original incluindo:
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+                    <Badge variant="outline" className="justify-center py-2">
+                      <FileText className="w-3 h-3 mr-1" /> Roteiro
+                    </Badge>
+                    <Badge variant="outline" className="justify-center py-2">
+                      <Sparkles className="w-3 h-3 mr-1" /> Copywriting
+                    </Badge>
+                    <Badge variant="outline" className="justify-center py-2">
+                      <Hash className="w-3 h-3 mr-1" /> SEO Completo
+                    </Badge>
+                    <Badge variant="outline" className="justify-center py-2">
+                      <Image className="w-3 h-3 mr-1" /> Thumbnail
+                    </Badge>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleGenerate}
+                  className="w-full bg-gradient-to-r from-green-500 to-emerald-500"
+                  size="lg"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Gerar Vídeo Original com IA
+                </Button>
+              </div>
             </div>
           )}
 

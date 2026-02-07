@@ -7,11 +7,19 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// Humor preset descriptions for AI
+const HUMOR_PROMPTS: Record<string, string> = {
+  neutral: `TOM NEUTRO: Use vocabulário profissional, tom objetivo e estrutura clara. Seja informativo e direto ao ponto.`,
+  educational: `TOM EDUCATIVO: Use explicações detalhadas, exemplos práticos e ritmo pausado. Seja didático e explicativo.`,
+  meme: `TOM MEME: Use humor atual, gírias populares e ritmo dinâmico. Seja descontraído, viral e leve.`,
+};
+
 // Input validation schema
 const inputSchema = z.object({
   projectId: z.string().uuid("Invalid project ID"),
   niche: z.string().min(1, "Niche is required").max(100, "Niche must be less than 100 characters").trim(),
   unifiedSummary: z.string().min(1, "Summary is required").max(10000, "Summary must be less than 10000 characters").trim(),
+  humorPreset: z.enum(["neutral", "educational", "meme"]).default("neutral"),
 });
 
 serve(async (req) => {
@@ -68,7 +76,8 @@ serve(async (req) => {
       );
     }
 
-    const { projectId, niche, unifiedSummary } = validation.data;
+    const { projectId, niche, unifiedSummary, humorPreset } = validation.data;
+    const humorInstruction = HUMOR_PROMPTS[humorPreset] || HUMOR_PROMPTS.neutral;
 
     // Verify user owns the project
     const { data: project } = await supabaseClient
@@ -106,10 +115,13 @@ serve(async (req) => {
             content: `Você é um especialista em criação de conteúdo viral para YouTube e TikTok.
 Com base no resumo fornecido, crie conteúdo 100% ORIGINAL para um vídeo viral.
 
+${humorInstruction}
+
 IMPORTANTE:
 - Todo conteúdo deve ser COMPLETAMENTE REESCRITO para evitar copyright
 - NÃO reutilize frases, estruturas ou ideias diretamente
 - Crie algo ÚNICO e ORIGINAL
+- ADAPTE o vocabulário, entonação e estrutura narrativa ao tom solicitado
 
 Responda APENAS com JSON válido no seguinte formato:
 {

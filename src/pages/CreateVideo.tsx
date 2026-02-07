@@ -17,6 +17,7 @@ import { StepVideoSelection } from "@/components/VideoWizard/StepVideoSelection"
 import { StepTranscription } from "@/components/VideoWizard/StepTranscription";
 import { StepGeneration } from "@/components/VideoWizard/StepGeneration";
 import { VideoModel } from "@/components/VideoWizard/VideoModelSelector";
+import { HumorPreset } from "@/components/VideoWizard/HumorPresetSelector";
 
 import { Project, SourceVideo, GeneratedVideo } from "@/types/database";
 
@@ -47,6 +48,7 @@ export default function CreateVideo() {
   const [unifiedSummary, setUnifiedSummary] = useState<string>("");
   const [generatedVideo, setGeneratedVideo] = useState<GeneratedVideo | null>(null);
   const [selectedVideoModel, setSelectedVideoModel] = useState<VideoModel | null>(null);
+  const [selectedHumorPreset, setSelectedHumorPreset] = useState<HumorPreset>("neutral");
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -280,6 +282,8 @@ export default function CreateVideo() {
             project={project}
             unifiedSummary={unifiedSummary}
             generatedVideo={generatedVideo}
+            humorPreset={selectedHumorPreset}
+            onHumorPresetChange={setSelectedHumorPreset}
             onVideoGenerated={setGeneratedVideo}
             onBack={handlePrevStep}
           />
