@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useNiches } from "@/hooks/useNiches";
 import { useProjects } from "@/hooks/useProjects";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +33,7 @@ export default function CreateVideo() {
   const projectId = searchParams.get("project");
   
   const { user, isApproved, isLoading: authLoading } = useAuth();
-  const { niches } = useNiches();
+  const { niches, isLoading: nichesLoading } = useNiches();
   const { createProject, updateProjectStatus } = useProjects();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -112,13 +113,26 @@ export default function CreateVideo() {
   };
 
   const handleCreateProject = async () => {
-    if (!projectName || !selectedNiche) return;
+    if (!projectName || !selectedNiche) {
+      toast.error("Preencha o nome do projeto e selecione um nicho");
+      return;
+    }
     
-    const newProject = await createProject(projectName, selectedNiche);
-    if (newProject) {
-      setProject(newProject);
-      navigate(`/create-video?project=${newProject.id}`, { replace: true });
-      setCurrentStep(2);
+    if (niches.length === 0) {
+      toast.error("Nenhum nicho disponível. Entre em contato com o administrador.");
+      return;
+    }
+    
+    setIsProcessing(true);
+    try {
+      const newProject = await createProject(projectName, selectedNiche);
+      if (newProject) {
+        setProject(newProject);
+        navigate(`/create-video?project=${newProject.id}`, { replace: true });
+        setCurrentStep(2);
+      }
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -215,6 +229,7 @@ export default function CreateVideo() {
             onProjectNameChange={setProjectName}
             onNext={handleCreateProject}
             isLoading={isProcessing}
+            nichesLoading={nichesLoading}
           />
         )}
 

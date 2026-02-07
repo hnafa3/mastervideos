@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Niche } from "@/types/database";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, AlertTriangle, Loader2 } from "lucide-react";
 
 interface StepNicheSelectionProps {
   niches: Niche[];
@@ -14,6 +15,7 @@ interface StepNicheSelectionProps {
   onProjectNameChange: (name: string) => void;
   onNext: () => void;
   isLoading: boolean;
+  nichesLoading?: boolean;
 }
 
 export function StepNicheSelection({
@@ -24,8 +26,9 @@ export function StepNicheSelection({
   onProjectNameChange,
   onNext,
   isLoading,
+  nichesLoading = false,
 }: StepNicheSelectionProps) {
-  const canProceed = projectName.trim() && selectedNiche;
+  const canProceed = projectName.trim() && selectedNiche && niches.length > 0;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -51,36 +54,58 @@ export function StepNicheSelection({
             />
           </div>
 
-          {/* Niche Selection */}
-          <div className="space-y-3">
-            <Label>Selecione o Nicho</Label>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {niches.map((niche) => (
-                <button
-                  key={niche.id}
-                  onClick={() => onNicheChange(niche.name)}
-                  className={`p-4 rounded-lg border-2 transition-all text-left ${
-                    selectedNiche === niche.name
-                      ? "border-primary bg-primary/10"
-                      : "border-border hover:border-primary/50"
-                  }`}
-                >
-                  <p className="font-medium text-sm">{niche.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                    {niche.description}
-                  </p>
-                  {selectedNiche === niche.name && (
-                    <Badge className="mt-2" variant="default">
-                      Selecionado
-                    </Badge>
-                  )}
-                </button>
-              ))}
+          {/* Loading State */}
+          {nichesLoading && (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <span className="ml-2 text-muted-foreground">Carregando nichos...</span>
             </div>
-          </div>
+          )}
+
+          {/* Empty Niches Warning */}
+          {!nichesLoading && niches.length === 0 && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Nenhum nicho disponível</AlertTitle>
+              <AlertDescription>
+                Não há nichos cadastrados no sistema. Por favor, entre em contato com o administrador 
+                para que os nichos sejam adicionados antes de criar um projeto.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Niche Selection */}
+          {!nichesLoading && niches.length > 0 && (
+            <div className="space-y-3">
+              <Label>Selecione o Nicho</Label>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                {niches.map((niche) => (
+                  <button
+                    key={niche.id}
+                    onClick={() => onNicheChange(niche.name)}
+                    className={`p-4 rounded-lg border-2 transition-all text-left ${
+                      selectedNiche === niche.name
+                        ? "border-primary bg-primary/10"
+                        : "border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <p className="font-medium text-sm">{niche.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                      {niche.description}
+                    </p>
+                    {selectedNiche === niche.name && (
+                      <Badge className="mt-2" variant="default">
+                        Selecionado
+                      </Badge>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Keywords Preview */}
-          {selectedNiche && (
+          {selectedNiche && niches.length > 0 && (
             <div className="p-4 bg-secondary/30 rounded-lg">
               <p className="text-sm font-medium mb-2">Palavras-chave do nicho:</p>
               <div className="flex flex-wrap gap-2">
@@ -102,11 +127,11 @@ export function StepNicheSelection({
             size="lg"
           >
             {isLoading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
             ) : (
               <ArrowRight className="w-4 h-4 mr-2" />
             )}
-            Criar Projeto e Continuar
+            {niches.length === 0 ? "Nichos indisponíveis" : "Criar Projeto e Continuar"}
           </Button>
         </CardContent>
       </Card>

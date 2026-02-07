@@ -280,11 +280,21 @@ export default function Dashboard() {
             {projects.map(project => {
               const status = statusConfig[project.status];
               return (
-                <Card key={project.id} className="hover:border-primary/50 transition-colors cursor-pointer group">
+                <Card 
+                  key={project.id} 
+                  className="hover:border-primary/50 transition-colors cursor-pointer group"
+                  onClick={() => handleOpenProject(project.id)}
+                >
                   <CardHeader>
                     <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-lg">{project.name}</CardTitle>
+                      <div 
+                        className="cursor-pointer hover:text-primary transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenProject(project.id);
+                        }}
+                      >
+                        <CardTitle className="text-lg hover:underline">{project.name}</CardTitle>
                         <CardDescription>Nicho: {project.niche}</CardDescription>
                       </div>
                       <Badge className={status.color}>
@@ -301,7 +311,10 @@ export default function Dashboard() {
                       <Button 
                         size="sm" 
                         className="flex-1"
-                        onClick={() => handleOpenProject(project.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenProject(project.id);
+                        }}
                       >
                         Continuar
                       </Button>
