@@ -1,10 +1,21 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
+
+// Input validation schema
+const inputSchema = z.object({
+  niche: z.string().max(100, "Niche must be less than 100 characters").trim().optional(),
+  videoUrl: z.string().url("Invalid video URL").max(500).optional(),
+  analysisType: z.enum(['full', 'search']).optional().default('full'),
+}).refine(data => data.niche || data.videoUrl, {
+  message: "Either niche or videoUrl is required"
+});
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -12,21 +23,62 @@ serve(async (req) => {
   }
 
   try {
-    const { niche, videoUrl, analysisType = 'full' } = await req.json();
-
-    if (!niche && !videoUrl) {
+    // Authentication check
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
       return new Response(
-        JSON.stringify({ error: 'Niche or video URL is required' }),
+        JSON.stringify({ error: 'Authorization header is required' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid or expired token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Check if user is approved
+    const { data: profile } = await supabaseClient
+      .from('profiles')
+      .select('status')
+      .eq('user_id', user.id)
+      .single();
+
+    if (profile?.status !== 'approved') {
+      return new Response(
+        JSON.stringify({ error: 'Account not approved' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Parse and validate input
+    const rawInput = await req.json();
+    const validation = inputSchema.safeParse(rawInput);
+    
+    if (!validation.success) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid input', details: validation.error.errors }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    const { niche, videoUrl, analysisType } = validation.data;
 
     const apiKey = Deno.env.get('LOVABLE_API_KEY');
     if (!apiKey) {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    console.log(`Analyzing viral cuts for: ${niche || videoUrl}`);
+    console.log(`User ${user.id} analyzing viral cuts for: ${niche || videoUrl}`);
 
     const systemPrompt = `Você é um especialista em edição de vídeo viral e marketing digital.
 Sua especialidade é analisar vídeos de sucesso no YouTube, TikTok e Google, identificando:
