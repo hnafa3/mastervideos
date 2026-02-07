@@ -123,22 +123,37 @@ serve(async (req) => {
       );
     }
 
-    // Verify password using bcrypt
+    // Verify password using bcrypt or plaintext (migration support)
     let isValid = false;
-    try {
-      isValid = await bcrypt.compare(password, adminCred.password_hash);
-    } catch (e) {
-      // If bcrypt fails (e.g., password is not hashed), try direct comparison for migration
-      // This handles existing plaintext passwords during migration period
+    
+    // Check if password_hash looks like a bcrypt hash (starts with $2a$, $2b$, or $2y$)
+    const isBcryptHash = adminCred.password_hash?.startsWith('$2a$') || 
+                         adminCred.password_hash?.startsWith('$2b$') || 
+                         adminCred.password_hash?.startsWith('$2y$');
+    
+    if (isBcryptHash) {
+      // Compare using bcrypt
+      try {
+        isValid = await bcrypt.compare(password, adminCred.password_hash);
+      } catch (e) {
+        console.error('bcrypt compare error:', e);
+        isValid = false;
+      }
+    } else {
+      // Plaintext password - compare directly and migrate if match
       if (adminCred.password_hash === password) {
         isValid = true;
-        // Migrate plaintext password to hashed
-        const hashedPassword = await bcrypt.hash(password, 10);
-        await supabaseAdmin
-          .from('admin_credentials')
-          .update({ password_hash: hashedPassword })
-          .eq('user_id', adminCred.user_id);
-        console.log(`Migrated plaintext password for user ${adminCred.user_id} to bcrypt hash`);
+        // Migrate plaintext password to bcrypt hash
+        try {
+          const hashedPassword = await bcrypt.hash(password, 10);
+          await supabaseAdmin
+            .from('admin_credentials')
+            .update({ password_hash: hashedPassword })
+            .eq('id', adminCred.id);
+          console.log(`Migrated plaintext password for admin ${adminCred.username} to bcrypt hash`);
+        } catch (e) {
+          console.error('Failed to migrate password:', e);
+        }
       }
     }
 
