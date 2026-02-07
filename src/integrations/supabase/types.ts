@@ -174,6 +174,7 @@ export type Database = {
           updated_at: string
           video_model: string | null
           video_url: string | null
+          was_watched: boolean | null
         }
         Insert: {
           approval_status?: string | null
@@ -196,6 +197,7 @@ export type Database = {
           updated_at?: string
           video_model?: string | null
           video_url?: string | null
+          was_watched?: boolean | null
         }
         Update: {
           approval_status?: string | null
@@ -218,6 +220,7 @@ export type Database = {
           updated_at?: string
           video_model?: string | null
           video_url?: string | null
+          was_watched?: boolean | null
         }
         Relationships: [
           {
