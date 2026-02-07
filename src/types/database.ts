@@ -5,6 +5,7 @@ export type AppRole = 'admin' | 'user';
 export type ProjectStatus = 'draft' | 'in_progress' | 'completed' | 'published';
 export type VideoStatus = 'pending' | 'processing' | 'completed' | 'failed';
 export type SocialPlatform = 'youtube' | 'tiktok' | 'instagram' | 'facebook';
+export type SubscriptionPlan = 'free' | 'pro';
 
 export interface Profile {
   id: string;
@@ -12,6 +13,30 @@ export interface Profile {
   full_name: string | null;
   avatar_url: string | null;
   status: UserStatus;
+  plan: SubscriptionPlan;
+  must_change_password: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlanLimits {
+  id: string;
+  plan: SubscriptionPlan;
+  max_videos_per_project: number;
+  max_videos_per_month: number | null;
+  has_seo_complete: boolean;
+  has_scheduling: boolean;
+  has_advanced_transcription: boolean;
+  created_at: string;
+}
+
+export interface UsageStats {
+  id: string;
+  user_id: string;
+  month_year: string;
+  videos_generated: number;
+  videos_selected: number;
+  transcriptions_used: number;
   created_at: string;
   updated_at: string;
 }

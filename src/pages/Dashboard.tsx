@@ -5,16 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import { 
   Plus, 
   FolderOpen, 
   Clock, 
   CheckCircle2, 
-  AlertCircle, 
   LogOut,
   Settings,
   Video,
-  Trash2
+  Trash2,
+  Crown,
+  Zap,
+  TrendingUp
 } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectStatus } from "@/types/database";
@@ -28,7 +31,7 @@ const statusConfig: Record<ProjectStatus, { label: string; color: string; icon: 
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user, profile, isAdmin, isApproved, userStatus, signOut, isLoading: authLoading } = useAuth();
+  const { user, profile, isAdmin, plan, planLimits, isPro, signOut, isLoading: authLoading } = useAuth();
   const { projects, isLoading: projectsLoading, deleteProject } = useProjects();
 
   const handleLogout = async () => {
@@ -58,38 +61,13 @@ export default function Dashboard() {
     return null;
   }
 
-  // Tela para usuários pendentes
-  if (!isApproved) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md text-center">
-          <CardHeader>
-            <div className="mx-auto w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center mb-4">
-              <AlertCircle className="w-8 h-8 text-yellow-500" />
-            </div>
-            <CardTitle>Aguardando Aprovação</CardTitle>
-            <CardDescription>
-              {userStatus === 'pending' && "Seu cadastro está pendente de aprovação pelo administrador."}
-              {userStatus === 'rejected' && "Seu cadastro foi rejeitado. Entre em contato com o suporte."}
-              {userStatus === 'blocked' && "Sua conta foi bloqueada. Entre em contato com o suporte."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Badge variant="outline" className="mb-4">
-              Status: {userStatus === 'pending' ? 'Pendente' : userStatus === 'rejected' ? 'Rejeitado' : 'Bloqueado'}
-            </Badge>
-            <p className="text-sm text-muted-foreground mb-4">
-              Você receberá uma notificação quando sua conta for aprovada.
-            </p>
-            <Button variant="outline" onClick={handleLogout}>
-              <LogOut className="w-4 h-4 mr-2" />
-              Sair
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const maxVideosPerMonth = planLimits?.max_videos_per_month || 5;
+  const videosThisMonth = projects.filter(p => {
+    const createdDate = new Date(p.created_at);
+    const now = new Date();
+    return createdDate.getMonth() === now.getMonth() && createdDate.getFullYear() === now.getFullYear();
+  }).length;
+  const usagePercentage = maxVideosPerMonth ? (videosThisMonth / maxVideosPerMonth) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -107,6 +85,19 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center gap-2">
+            {/* Plan Badge */}
+            {isPro ? (
+              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0">
+                <Crown className="w-3 h-3 mr-1" />
+                PRO
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="border-primary/50">
+                <Zap className="w-3 h-3 mr-1" />
+                FREE
+              </Badge>
+            )}
+            
             {isAdmin && (
               <Button variant="outline" size="sm" onClick={() => navigate("/admin")}>
                 <Settings className="w-4 h-4 mr-2" />
@@ -127,6 +118,76 @@ export default function Dashboard() {
           <h2 className="text-2xl font-bold mb-2">Bem-vindo, {profile?.full_name?.split(' ')[0] || 'Usuário'}!</h2>
           <p className="text-muted-foreground">Gerencie seus projetos de vídeo e crie conteúdo viral.</p>
         </div>
+
+        {/* Plan & Usage Card */}
+        <Card className="mb-8 border-primary/20 bg-gradient-to-br from-card to-primary/5">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {isPro ? (
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
+                    <Crown className="w-6 h-6 text-white" />
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center">
+                    <Zap className="w-6 h-6 text-white" />
+                  </div>
+                )}
+                <div>
+                  <CardTitle className="text-lg">Plano {isPro ? 'PRO' : 'FREE'}</CardTitle>
+                  <CardDescription>
+                    {isPro ? 'Acesso ilimitado a todos os recursos' : 'Upgrade para desbloquear mais recursos'}
+                  </CardDescription>
+                </div>
+              </div>
+              {!isPro && (
+                <Button className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600">
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Fazer Upgrade
+                </Button>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              {/* Usage */}
+              {!isPro && (
+                <div className="p-4 rounded-lg bg-background/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">Vídeos este mês</span>
+                    <span className="text-sm font-medium">{videosThisMonth}/{maxVideosPerMonth}</span>
+                  </div>
+                  <Progress value={usagePercentage} className="h-2" />
+                </div>
+              )}
+              
+              {/* Max videos per project */}
+              <div className="p-4 rounded-lg bg-background/50">
+                <span className="text-sm text-muted-foreground">Vídeos por projeto</span>
+                <p className="text-2xl font-bold">{planLimits?.max_videos_per_project || 3}</p>
+              </div>
+              
+              {/* Features */}
+              <div className="p-4 rounded-lg bg-background/50">
+                <span className="text-sm text-muted-foreground">Recursos</span>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {planLimits?.has_seo_complete && (
+                    <Badge variant="secondary" className="text-xs">SEO Completo</Badge>
+                  )}
+                  {planLimits?.has_scheduling && (
+                    <Badge variant="secondary" className="text-xs">Agendamento</Badge>
+                  )}
+                  {planLimits?.has_advanced_transcription && (
+                    <Badge variant="secondary" className="text-xs">IA Avançada</Badge>
+                  )}
+                  {!planLimits?.has_seo_complete && !planLimits?.has_scheduling && (
+                    <Badge variant="outline" className="text-xs">Básico</Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
