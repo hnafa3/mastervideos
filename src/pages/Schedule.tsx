@@ -97,13 +97,18 @@ export default function SchedulePage() {
     if (!user) return;
     
     try {
+      // Use the safe view that masks tokens
       const { data, error } = await supabase
-        .from("social_credentials")
-        .select("platform")
+        .from("social_credentials_safe")
+        .select("platform, is_connected")
         .eq("user_id", user.id);
 
       if (error) throw error;
-      setConnectedPlatforms((data || []).map(c => c.platform as SocialPlatform));
+      setConnectedPlatforms(
+        (data || [])
+          .filter(c => c.is_connected)
+          .map(c => c.platform as SocialPlatform)
+      );
     } catch (error) {
       console.error("Error loading connected platforms:", error);
     }
