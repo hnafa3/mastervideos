@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +22,14 @@ serve(async (req) => {
       );
     }
 
+    // Basic input validation
+    if (typeof username !== 'string' || username.length > 50 || typeof password !== 'string' || password.length > 128) {
+      return new Response(
+        JSON.stringify({ success: false, message: "Dados inválidos" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+      );
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     
@@ -35,8 +44,11 @@ serve(async (req) => {
       .eq('username', username)
       .single();
 
-    // If no admin exists yet and credentials are admin/admin, create initial admin
+    // If no admin exists yet and credentials are admin/admin, create initial admin with hashed password
     if (credError && username === 'admin' && password === 'admin') {
+      // Hash the initial password
+      const hashedPassword = await bcrypt.hash('admin', 10);
+      
       // Create admin user in auth
       const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email: 'admin@viralcut.local',
@@ -84,10 +96,10 @@ serve(async (req) => {
         role: 'admin'
       }, { onConflict: 'user_id, role' });
 
-      // Create admin credentials entry
+      // Create admin credentials entry with hashed password
       await supabaseAdmin.from('admin_credentials').insert({
         username: 'admin',
-        password_hash: 'admin', // In production, this should be hashed
+        password_hash: hashedPassword,
         user_id: userId,
         must_change_password: true
       });
@@ -111,8 +123,26 @@ serve(async (req) => {
       );
     }
 
-    // Verify password (simple comparison - in production use proper hashing)
-    if (adminCred.password_hash !== password) {
+    // Verify password using bcrypt
+    let isValid = false;
+    try {
+      isValid = await bcrypt.compare(password, adminCred.password_hash);
+    } catch (e) {
+      // If bcrypt fails (e.g., password is not hashed), try direct comparison for migration
+      // This handles existing plaintext passwords during migration period
+      if (adminCred.password_hash === password) {
+        isValid = true;
+        // Migrate plaintext password to hashed
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await supabaseAdmin
+          .from('admin_credentials')
+          .update({ password_hash: hashedPassword })
+          .eq('user_id', adminCred.user_id);
+        console.log(`Migrated plaintext password for user ${adminCred.user_id} to bcrypt hash`);
+      }
+    }
+
+    if (!isValid) {
       return new Response(
         JSON.stringify({ success: false, message: "Credenciais inválidas" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
