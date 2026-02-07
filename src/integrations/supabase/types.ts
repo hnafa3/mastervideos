@@ -161,6 +161,7 @@ export type Database = {
           download_enabled: boolean | null
           generated_at: string | null
           hashtags: string[] | null
+          humor_preset: string | null
           id: string
           niche_manual: string | null
           project_id: string
@@ -184,6 +185,7 @@ export type Database = {
           download_enabled?: boolean | null
           generated_at?: string | null
           hashtags?: string[] | null
+          humor_preset?: string | null
           id?: string
           niche_manual?: string | null
           project_id: string
@@ -207,6 +209,7 @@ export type Database = {
           download_enabled?: boolean | null
           generated_at?: string | null
           hashtags?: string[] | null
+          humor_preset?: string | null
           id?: string
           niche_manual?: string | null
           project_id?: string
