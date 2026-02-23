@@ -118,7 +118,7 @@ serve(async (req) => {
 
     if (!adminCred) {
       return new Response(
-        JSON.stringify({ success: false, message: "Credenciais inválidas" }),
+        JSON.stringify({ success: false, message: "Usuário não encontrado" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
       );
     }
@@ -159,7 +159,7 @@ serve(async (req) => {
 
     if (!isValid) {
       return new Response(
-        JSON.stringify({ success: false, message: "Credenciais inválidas" }),
+        JSON.stringify({ success: false, message: "Senha incorreta" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
       );
     }
