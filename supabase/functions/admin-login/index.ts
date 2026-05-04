@@ -165,7 +165,7 @@ serve(async (req) => {
 
     if (!isValid) {
       return new Response(
-        JSON.stringify({ success: false, message: "Senha incorreta" }),
+        JSON.stringify({ success: false, message: "Credenciais inválidas" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
       );
     }
