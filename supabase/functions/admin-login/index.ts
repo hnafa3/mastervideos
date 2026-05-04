@@ -117,8 +117,14 @@ serve(async (req) => {
     }
 
     if (!adminCred) {
+      // Perform a dummy bcrypt compare to normalize response timing and prevent username enumeration
+      try {
+        await bcrypt.compare(password, "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.dC1l5d5pLDBn8m1Vh5K0Yd6Y1Kqu");
+      } catch (_) {
+        // ignore
+      }
       return new Response(
-        JSON.stringify({ success: false, message: "Usuário não encontrado" }),
+        JSON.stringify({ success: false, message: "Credenciais inválidas" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
       );
     }
@@ -159,7 +165,7 @@ serve(async (req) => {
 
     if (!isValid) {
       return new Response(
-        JSON.stringify({ success: false, message: "Senha incorreta" }),
+        JSON.stringify({ success: false, message: "Credenciais inválidas" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 401 }
       );
     }
